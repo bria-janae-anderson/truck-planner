@@ -6,11 +6,20 @@ const statusText = document.getElementById("status");
 const results = document.getElementById("results");
 
 async function getForecast() {
+    try {
     const url = `https://api.open-meteo.com/v1/forecast?${citySelect.value}&daily=temperature_2m_max,precipitation_probability_max&temperature_unit=fahrenheit&timezone=auto&forecast_days=${daysBox.value}`;
     console.log("Asking for:", url);
 
+    results.textContent = "";
+    statusText.textContent = "Loading forecast...";
 
     const response = await fetch(url);
+
+    if(!response.ok) {
+        statusText.textContent = `Couldn't get forecast (${response.status}). Try days 1 to 16.`;
+        return;
+    }
+
     const data = await response.json();
     console.log(data);
 
@@ -21,7 +30,14 @@ async function getForecast() {
         row.className = "list-group-item";
         row.textContent = `Date: ${data.daily.time[i]} High temp: ${data.daily.temperature_2m_max[i]}\u00b0F Precipitation: ${data.daily.precipitation_probability_max[i]}% chance of rain`;
         results.appendChild(row);
+    }  
+
+      statusText.textContent = `${daysBox.value}-day forecast`;
+    } catch (error) {
+      console.log(error);
+      statusText.textContent = "Something went wrong. Check the console." 
     }
+    
 }
 
 forecastBtn.addEventListener("click", getForecast);
